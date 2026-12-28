@@ -1,5 +1,7 @@
 # DockArray
 
+<p align="center"><img src="Assets/AppIcon.png" alt="DockArray 图标" width="128"></p>
+
 项目主页：[cantfu.github.io/DockArray](https://cantfu.github.io/DockArray/)
 
 DockArray 是一个原生 macOS SwiftUI 原型，用独立的悬浮窗口在每个屏幕底部显示同一组应用 Dock。它适合验证“所有屏幕同时拥有 Dock”的交互方向。
