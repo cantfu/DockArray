@@ -40,8 +40,6 @@ open DockArray.app
 
 [打开赞赏页面](DONATE.md)
 
-![赞赏二维码](docs/assets/donation-qr.jpg)
-
 ## 产品边界
 
 macOS 系统 Dock 本身由系统控制，无法通过公开 API 让同一个系统 Dock 在所有屏幕同时常驻。因此原型使用 AppKit 多窗口实现“镜像 Dock”。屏幕选择保存在用户偏好中，默认避开系统 Dock 所在屏幕，用户可以在设置里手动调整。
