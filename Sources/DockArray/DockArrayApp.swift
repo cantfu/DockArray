@@ -49,7 +49,7 @@ struct MenuBarContent: View {
             Button("打开设置…") { model.openSettings() }
             Button("重新载入屏幕") { model.reloadScreens() }
             Divider()
-            Button("退出 DockArray") { NSApplication.shared.terminate(nil) }
+            Button("退出 DockArray") { model.quit() }
         }
         .padding(8)
         .frame(width: 230)
@@ -326,6 +326,31 @@ final class DockModel: ObservableObject {
 
     func openDonationPage() {
         NSWorkspace.shared.open(ProjectLinks.donationPage)
+    }
+
+    func quit() {
+        NSApplication.shared.terminate(nil)
+    }
+
+    func terminate(_ item: DockItem) {
+        let applications = runningApplications(for: item)
+        applications.forEach { _ = $0.terminate() }
+        refreshRunningItems()
+    }
+
+    private func runningApplications(for item: DockItem) -> [NSRunningApplication] {
+        if let bundleIdentifier = item.bundleIdentifier {
+            let applications = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+            if !applications.isEmpty {
+                return applications
+            }
+        }
+
+        guard let path = item.path else { return [] }
+        let normalizedPath = URL(fileURLWithPath: path).standardizedFileURL.path
+        return NSWorkspace.shared.runningApplications.filter {
+            $0.bundleURL?.standardizedFileURL.path == normalizedPath
+        }
     }
 
     private func observeWorkspaceApplications() {
@@ -749,6 +774,9 @@ struct DockPanel: View {
                         Button("在 Finder 中显示") { model.reveal(item) }
                         Divider()
                         Button("从 Dock 移除", role: .destructive) { model.removeItem(item.id) }
+                        Divider()
+                        Button("退出应用", role: .destructive) { model.terminate(item) }
+                            .disabled(!model.runningItemIDs.contains(item.id))
                     }
                     .background(GeometryReader { proxy in
                         Color.clear.preference(
@@ -959,7 +987,7 @@ struct SettingsView: View {
                     Button("恢复默认") { model.resetItemsToDefaults() }
                         .buttonStyle(.link)
                 }
-                Text("也可以直接在 Dock 上拖拽图标排序，右键图标可以移除应用。")
+                Text("也可以直接在 Dock 上拖拽图标排序，右键图标可以移除应用或退出正在运行的应用。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } header: {
