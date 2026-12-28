@@ -5,8 +5,8 @@ import CoreGraphics
 private let screenNumberKey = NSDeviceDescriptionKey("NSScreenNumber")
 
 private enum ProjectLinks {
-    static let repository = URL(string: "https://github.com/cantfu/DockMirror")!
-    static let donationPage = URL(string: "https://github.com/cantfu/DockMirror/blob/main/DONATE.md")!
+    static let repository = URL(string: "https://github.com/cantfu/DockArray")!
+    static let donationPage = URL(string: "https://github.com/cantfu/DockArray/blob/main/DONATE.md")!
 }
 
 func screenIdentifier(_ screen: NSScreen) -> UInt32 {
@@ -14,7 +14,7 @@ func screenIdentifier(_ screen: NSScreen) -> UInt32 {
 }
 
 @main
-struct DockMirrorApp: App {
+struct DockArrayApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @ObservedObject private var model = DockModel.shared
 
@@ -33,7 +33,7 @@ struct MenuBarContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Dock Mirror")
+            Text("DockArray")
                 .font(.headline)
             Text(model.statusText)
                 .font(.caption)
@@ -49,7 +49,7 @@ struct MenuBarContent: View {
             Button("打开设置…") { model.openSettings() }
             Button("重新载入屏幕") { model.reloadScreens() }
             Divider()
-            Button("退出 Dock Mirror") { NSApplication.shared.terminate(nil) }
+            Button("退出 DockArray") { NSApplication.shared.terminate(nil) }
         }
         .padding(8)
         .frame(width: 230)
@@ -87,14 +87,19 @@ final class DockModel: ObservableObject {
 
     private static let itemsKey = "dockItems"
     private static let screenSelectionKey = "selectedDisplayIDs"
+    private static let legacyDefaults = UserDefaults(suiteName: "com.local.dockmirror")!
 
-    @Published var autoHide = UserDefaults.standard.object(forKey: "autoHide") as? Bool ?? false {
+    private static func storedObject(forKey key: String) -> Any? {
+        UserDefaults.standard.object(forKey: key) ?? legacyDefaults.object(forKey: key)
+    }
+
+    @Published var autoHide = DockModel.storedObject(forKey: "autoHide") as? Bool ?? false {
         didSet {
             UserDefaults.standard.set(autoHide, forKey: "autoHide")
             updateWindowPresentation()
         }
     }
-    @Published var avoidSystemDock = UserDefaults.standard.object(forKey: "avoidSystemDock") as? Bool ?? true {
+    @Published var avoidSystemDock = DockModel.storedObject(forKey: "avoidSystemDock") as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(avoidSystemDock, forKey: "avoidSystemDock")
             updateSystemDockDisplay()
@@ -102,16 +107,16 @@ final class DockModel: ObservableObject {
             refreshWindows()
         }
     }
-    @Published var magnification = UserDefaults.standard.object(forKey: "magnification") as? Bool ?? true {
+    @Published var magnification = DockModel.storedObject(forKey: "magnification") as? Bool ?? true {
         didSet { UserDefaults.standard.set(magnification, forKey: "magnification") }
     }
-    @Published var iconSize = UserDefaults.standard.object(forKey: "iconSize") as? Double ?? 48 {
+    @Published var iconSize = DockModel.storedObject(forKey: "iconSize") as? Double ?? 48 {
         didSet {
             UserDefaults.standard.set(iconSize, forKey: "iconSize")
             updateWindowFrames()
         }
     }
-    @Published var showRunningIndicator = UserDefaults.standard.object(forKey: "showRunningIndicator") as? Bool ?? true {
+    @Published var showRunningIndicator = DockModel.storedObject(forKey: "showRunningIndicator") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showRunningIndicator, forKey: "showRunningIndicator") }
     }
     @Published var items: [DockItem] = DockModel.loadItems() {
@@ -133,7 +138,7 @@ final class DockModel: ObservableObject {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var dockDisplayTimer: Timer?
     private var settingsWindowController: SettingsWindowController?
-    private var hasPersistedScreenSelection = UserDefaults.standard.object(forKey: screenSelectionKey) != nil
+    private var hasPersistedScreenSelection = DockModel.storedObject(forKey: screenSelectionKey) != nil
     private var iconCache: [String: NSImage] = [:]
     private var dragStartPointerX: CGFloat?
     private var hasMovedDuringDrag = false
@@ -153,6 +158,7 @@ final class DockModel: ObservableObject {
     }
 
     func start() {
+        migrateLegacyPreferences()
         updateAvailableScreens()
         updateSystemDockDisplay()
         if !hasPersistedScreenSelection {
@@ -507,7 +513,7 @@ final class DockModel: ObservableObject {
     }
 
     private static func loadItems() -> [DockItem] {
-        guard let data = UserDefaults.standard.data(forKey: itemsKey),
+        guard let data = (storedObject(forKey: itemsKey) as? Data),
               let decoded = try? JSONDecoder().decode([DockItem].self, from: data),
               !decoded.isEmpty else {
             return DockItem.defaults
@@ -521,7 +527,7 @@ final class DockModel: ObservableObject {
     }
 
     private static func loadSelectedDisplayIDs() -> Set<UInt32> {
-        guard let values = UserDefaults.standard.array(forKey: screenSelectionKey) as? [NSNumber] else {
+        guard let values = storedObject(forKey: screenSelectionKey) as? [NSNumber] else {
             return []
         }
         return Set(values.map(\.uint32Value))
@@ -529,6 +535,25 @@ final class DockModel: ObservableObject {
 
     private func persistSelectedDisplayIDs() {
         UserDefaults.standard.set(selectedDisplayIDs.map { NSNumber(value: $0) }, forKey: Self.screenSelectionKey)
+    }
+
+    private func migrateLegacyPreferences() {
+        let current = UserDefaults.standard
+        let legacy = Self.legacyDefaults
+        let keys = [
+            "autoHide",
+            "avoidSystemDock",
+            "magnification",
+            "iconSize",
+            "showRunningIndicator",
+            Self.itemsKey,
+            Self.screenSelectionKey
+        ]
+        for key in keys where current.object(forKey: key) == nil {
+            if let value = legacy.object(forKey: key) {
+                current.set(value, forKey: key)
+            }
+        }
     }
 }
 
@@ -832,7 +857,7 @@ final class SettingsWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "Dock Mirror 设置"
+        window.title = "DockArray 设置"
         window.center()
         window.isReleasedWhenClosed = false
         window.contentView = hosting
@@ -887,7 +912,7 @@ struct SettingsView: View {
             }
 
             Toggle("自动避开系统 Dock", isOn: $model.avoidSystemDock)
-                .help("系统 Dock 移动到其他屏幕时，Dock Mirror 会同步调整")
+                .help("系统 Dock 移动到其他屏幕时，DockArray 会同步调整")
 
             Section {
                 HStack {
@@ -946,7 +971,7 @@ struct SettingsView: View {
                     Image(systemName: "heart.fill")
                         .foregroundStyle(.pink)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("支持 Dock Mirror")
+                        Text("支持 DockArray")
                             .fontWeight(.medium)
                         Text("如果这个项目对你有帮助，可以在 GitHub 页面扫码赞赏。")
                             .font(.caption)

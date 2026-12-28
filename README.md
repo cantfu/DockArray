@@ -1,6 +1,6 @@
-# Dock Mirror
+# DockArray
 
-Dock Mirror 是一个原生 macOS SwiftUI 原型，用独立的悬浮窗口在每个屏幕底部显示同一组应用 Dock。它适合验证“所有屏幕同时拥有 Dock”的交互方向。
+DockArray 是一个原生 macOS SwiftUI 原型，用独立的悬浮窗口在每个屏幕底部显示同一组应用 Dock。它适合验证“所有屏幕同时拥有 Dock”的交互方向。
 
 ## 当前能力
 
@@ -21,7 +21,7 @@ Dock Mirror 是一个原生 macOS SwiftUI 原型，用独立的悬浮窗口在�
 
 ```bash
 ./build-app.sh
-open DockMirror.app
+open DockArray.app
 ```
 
 项目使用 Swift Package Manager，不依赖完整 Xcode。当前环境可以用 Command Line Tools 构建。
@@ -32,7 +32,7 @@ open DockMirror.app
 
 ## 赞赏支持
 
-如果 Dock Mirror 对你有帮助，欢迎通过 GitHub 页面支持项目维护。
+如果 DockArray 对你有帮助，欢迎通过 GitHub 页面支持项目维护。
 
 [打开赞赏页面](DONATE.md)
 

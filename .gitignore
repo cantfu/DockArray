@@ -4,7 +4,8 @@
 DerivedData/
 
 # Generated application bundles and archives
-DockMirror.app/
+DockArray.app/
+DockArray.app/
 *.zip
 
 # macOS and IDE metadata

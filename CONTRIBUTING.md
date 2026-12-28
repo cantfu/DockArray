@@ -1,6 +1,6 @@
 # Contributing
 
-感谢你参与 Dock Mirror。
+感谢你参与 DockArray。
 
 ## 开发环境
 
@@ -12,7 +12,7 @@
 
 ```bash
 ./build-app.sh
-open DockMirror.app
+open DockArray.app
 ```
 
 提交前请手动检查以下功能
@@ -23,4 +23,4 @@ open DockMirror.app
 - 鼠标悬停不会造成图标持续闪烁
 - 屏幕连接变化后 Dock 可以刷新
 
-请不要提交 `.build`、`DockMirror.app`、压缩包或系统元数据。提交信息建议使用清晰的动词开头，例如 `fix: stabilize hover rendering`。
+请不要提交 `.build`、`DockArray.app`、压缩包或系统元数据。提交信息建议使用清晰的动词开头，例如 `fix: stabilize hover rendering`。

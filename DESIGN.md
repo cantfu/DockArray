@@ -1,8 +1,8 @@
-# Dock Mirror 基本设计
+# DockArray 基本设计
 
 ## 产品目标
 
-Dock Mirror 让用户在连接的每一块显示器底部都看到一组一致的应用入口。它保留 macOS 原生窗口和应用启动能力，同时提供更明确的多屏体验。
+DockArray 让用户在连接的每一块显示器底部都看到一组一致的应用入口。它保留 macOS 原生窗口和应用启动能力，同时提供更明确的多屏体验。
 
 ## 第一版范围
 
@@ -33,7 +33,7 @@ Dock Mirror 让用户在连接的每一块显示器底部都看到一组一致�
 
 ## 技术结构
 
-- `DockMirrorApp.swift` 负责 SwiftUI 场景、菜单栏入口和设置界面
+- `DockArrayApp.swift` 负责 SwiftUI 场景、菜单栏入口和设置界面
 - `DockModel` 是共享状态模型，保存偏好设置并管理所有屏幕窗口
 - `DockWindowController` 是每个屏幕对应的 AppKit 控制器
 - `DockPanel` 和 `DockItemButton` 负责 Dock 的视觉和交互

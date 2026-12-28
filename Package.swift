@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "DockMirror",
+    name: "DockArray",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "DockMirror", targets: ["DockMirror"])
+        .executable(name: "DockArray", targets: ["DockArray"])
     ],
     targets: [
         .executableTarget(
-            name: "DockMirror",
-            path: "Sources/DockMirror"
+            name: "DockArray",
+            path: "Sources/DockArray"
         )
     ]
 )
